@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Családi tippverseny - VB 2026</title>
+    <style>
+        :root {
+            --primary: #008060;
+            --secondary: #004d40;
+            --bg: #f4f7f6;
+            --text: #333;
+            --tab-bg: #e0e0e0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        img.logo {
+            max-width: 150px;
+            margin-bottom: 10px;
+        }
+        h1 {
+            color: var(--secondary);
+            margin-bottom: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+        th {
+            background-color: var(--primary);
+            color: white;
+        }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            transition: background 0.3s;
+        }
+        .btn:hover { background-color: var(--secondary); }
+        .hidden { display: none; }
+        
+        /* Fül (Tab) stílusok */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+            border-bottom: 2px solid var(--primary);
+        }
+        .tab-btn {
+            background-color: var(--tab-bg);
+            border: none;
+            padding: 12px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 8px 8px 0 0;
+            margin: 0 5px;
+            transition: 0.3s;
+        }
+        .tab-btn.active {
+            background-color: var(--primary);
+            color: white;
+        }
+        .tab-content {
+            display: none;
+            padding: 20px 0;
+        }
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Lejátszott mérkőzések kártyái */
+        .match-card {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .match-card h3 {
+            margin: 0 0 5px 0;
+            color: var(--secondary);
+        }
+        
+        /* Admin Panel stílusok */
+        #admin-panel {
+            background: #fff3cd;
+            padding: 20px;
+            border-radius: 8px;
+            border: 2px dashed #ffc107;
+            margin-top: 30px;
+            text-align: left;
+        }
+        .admin-section {
+            margin-bottom: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        input, select {
+            padding: 8px;
+            margin: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .score-input { width: 50px; text-align: center; }
+        .footer { margin-top: 30px; font-size: 12px; color: #777; }
+        .rules { text-align: left; font-size: 14px; background: #e2f0d9; padding: 10px; border-radius: 6px; }
+        .scrollable-list {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #eee;
+            padding: 10px;
+            background: #fafafa;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <img src="WC26_Logo.avif" alt="FIFA World Cup 2026 Logo" class="logo">
+    <h1>Családi tippverseny - VB 2026</h1>
+
+    <div class="rules">
+        <strong>Pontozási szabályok:</strong><br>
+        🎯 Telitalálat (pontos végeredmény): <b>5 pont</b><br>
+        ⚖️ Helyes győztes + pontos gólkülönbség (pl. tipp 2-0, eredmény 3-1): <b>3 pont</b><br>
+        ✅ Helyes győztes eltalálása (de rossz gólkülönbség): <b>1 pont</b><br>
+        ❌ Egyéb esetben: <b>0 pont</b>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab(event, 'tab-leaderboard')">🏆 Összesített Ranglista</button>
+        <button class="tab-btn" onclick="switchTab(event, 'tab-finished')">⚽ Lejátszott Mérkőzések</button>
+    </div>
+
+    <div id="tab-leaderboard" class="tab-content active">
+        <table id="leaderboard">
+            <thead>
+                <tr>
+                    <th>Helyezés</th>
+                    <th>Játékos</th>
+                    <th>Pontszám</th>
+                </tr>
+            </thead>
+            <tbody>
+                </tbody>
+        </table>
+    </div>
+
+    <div id="tab-finished" class="tab-content">
+        <div id="finished-matches-container">
+            </div>
+    </div>
+
+    <button class="btn" onclick="promptAdmin()" style="margin-top: 20px;">Admin Belépés</button>
+
+    <div id="admin-panel" class="hidden">
+        <h2 style="color: #856404;">🛠️ Adminisztrációs Panel</h2>
+        <button class="btn" onclick="logoutAdmin()" style="background-color: #dc3545;">Kijelentkezés</button>
+
+        <div class="admin-section">
+            <h3>Játékos hozzáadása</h3>
+            <input type="text" id="new-player-name" placeholder="Játékos neve">
+            <button class="btn" onclick="addPlayer()">Hozzáadás</button>
+        </div>
+
+        <div class="admin-section">
+            <h3>Új mérkőzés kézi hozzáadása</h3>
+            <input type="text" id="match-date" placeholder="Dátum (pl. 2026. jún. 23.)">
+            <input type="text" id="team1" placeholder="Hazai csapat">
+            <input type="text" id="team2" placeholder="Vendég csapat">
+            <button class="btn" onclick="addMatch()">Mérkőzés felvétele</button>
+        </div>
+
+        <div class="admin-section">
+            <h3>Mérkőzések eredményének rögzítése</h3>
+            <div id="admin-matches-list" class="scrollable-list"></div>
+        </div>
+
+        <div class="admin-section">
+            <h3>Játékosok tippjeinek rögzítése</h3>
+            <select id="tip-player-select" onchange="loadPlayerTips()"><option value="">Válassz játékost...</option></select>
+            <div id="admin-tips-list" class="scrollable-list"></div>
+        </div>
+    </div>
+
+    <div class="footer">Csak az admin rögzítheti a tippeket és az eredményeket. Hajrá!</div>
+</div>
+
+<script>
+    const defaultMatches = [
+        { id: 1, date: "2026. jún. 11.", team1: "Mexikó", team2: "Dél-Afrika", res1: null, res2: null },
+        { id: 2, date: "2026. jún. 12.", team1: "Dél-Korea", team2: "Csehország", res1: null, res2: null },
+        { id: 3, date: "2026. jún. 12.", team1: "Kanada", team2: "Bosznia-Hercegovina", res1: null, res2: null },
+        { id: 4, date: "2026. jún. 13.", team1: "USA", team2: "Paraguay", res1: null, res2: null },
+        { id: 5, date: "2026. jún. 13.", team1: "Katar", team2: "Svájc", res1: null, res2: null },
+        { id: 6, date: "2026. jún. 14.", team1: "Brazília", team2: "Marokkó", res1: null, res2: null },
+        { id: 7, date: "2026. jún. 14.", team1: "Haiti", team2: "Skócia", res1: null, res2: null },
+        { id: 8, date: "2026. jún. 14.", team1: "Ausztrália", team2: "Törökország", res1: null, res2: null },
+        { id: 9, date: "2026. jún. 14.", team1: "Németország", team2: "Curaçao", res1: null, res2: null },
+        { id: 10, date: "2026. jún. 14.", team1: "Hollandia", team2: "Japán", res1: null, res2: null },
+        { id: 11, date: "2026. jún. 15.", team1: "Elefántcsontpart", team2: "Ecuador", res1: null, res2: null },
+        { id: 12, date: "2026. jún. 15.", team1: "Svédország", team2: "Tunézia", res1: null, res2: null },
+        { id: 13, date: "2026. jún. 15.", team1: "Spanyolország", team2: "Zöld-foki Köztársaság", res1: null, res2: null },
+        { id: 14, date: "2026. jún. 15.", team1: "Belgium", team2: "Egyiptom", res1: null, res2: null },
+        { id: 15, date: "2026. jún. 16.", team1: "Szaúd-Arábia", team2: "Uruguay", res1: null, res2: null },
+        { id: 16, date: "2026. jún. 16.", team1: "Irán", team2: "Új-Zéland", res1: null, res2: null },
+        { id: 17, date: "2026. jún. 16.", team1: "Franciaország", team2: "Szenegál", res1: null, res2: null },
+        { id: 18, date: "2026. jún. 17.", team1: "Irak", team2: "Norvégia", res1: null, res2: null },
+        { id: 19, date: "2026. jún. 17.", team1: "Argentína", team2: "Algéria", res1: null, res2: null },
+        { id: 20, date: "2026. jún. 17.", team1: "Ausztria", team2: "Jordánia", res1: null, res2: null },
+        { id: 21, date: "2026. jún. 17.", team1: "Portugália", team2: "Kongói DK", res1: null, res2: null },
+        { id: 22, date: "2026. jún. 17.", team1: "Anglia", team2: "Horvátország", res1: null, res2: null },
+        { id: 23, date: "2026. jún. 18.", team1: "Ghána", team2: "Panama", res1: null, res2: null },
+        { id: 24, date: "2026. jún. 18.", team1: "Üzbegisztán", team2: "Kolumbia", res1: null, res2: null },
+        { id: 25, date: "2026. jún. 18.", team1: "Csehország", team2: "Dél-Afrika", res1: null, res2: null },
+        { id: 26, date: "2026. jún. 18.", team1: "Svájc", team2: "Bosznia-Hercegovina", res1: null, res2: null },
+        { id: 27, date: "2026. jún. 19.", team1: "Kanada", team2: "Katar", res1: null, res2: null },
+        { id: 28, date: "2026. jún. 19.", team1: "Mexikó", team2: "Dél-Korea", res1: null, res2: null },
+        { id: 29, date: "2026. jún. 19.", team1: "USA", team2: "Ausztrália", res1: null, res2: null },
+        { id: 30, date: "2026. jún. 20.", team1: "Skócia", team2: "Marokkó", res1: null, res2: null },
+        { id: 31, date: "2026. jún. 20.", team1: "Brazília", team2: "Haiti", res1: null, res2: null },
+        { id: 32, date: "2026. jún. 20.", team1: "Törökország", team2: "Paraguay", res1: null, res2: null },
+        { id: 33, date: "2026. jún. 20.", team1: "Hollandia", team2: "Svédország", res1: null, res2: null },
+        { id: 34, date: "2026. jún. 20.", team1: "Németország", team2: "Elefántcsontpart", res1: null, res2: null },
+        { id: 35, date: "2026. jún. 21.", team1: "Ecuador", team2: "Curaçao", res1: null, res2: null },
+        { id: 36, date: "2026. jún. 21.", team1: "Tunézia", team2: "Japán", res1: null, res2: null },
+        { id: 37, date: "2026. jún. 21.", team1: "Spanyolország", team2: "Szaúd-Arábia", res1: null, res2: null },
+        { id: 38, date: "2026. jún. 21.", team1: "Belgium", team2: "Irán", res1: null, res2: null },
+        { id: 39, date: "2026. jún. 22.", team1: "Uruguay", team2: "Zöld-foki Köztársaság", res1: null, res2: null },
+        { id: 40, date: "2026. jún. 22.", team1: "Új-Zéland", team2: "Egyiptom", res1: null, res2: null }
+    ];
+
+    let state = {
+        players: [], 
+        matches: []
+    };
+
+    function init() {
+        const saved = localStorage.getItem('vb2026_tippverseny_v3');
+        if (saved) {
+            state = JSON.parse(saved);
+        } else {
+            state.matches = [...defaultMatches];
+            saveData();
+        }
+        renderLeaderboard();
+        renderFinishedMatches();
+    }
+
+    function saveData() {
+        localStorage.setItem('vb2026_tippverseny_v3', JSON.stringify(state));
+        renderLeaderboard();
+        renderFinishedMatches();
+    }
+
+    // Fül (Tab) váltó funkció
+    function switchTab(evt, tabId) {
+        let i, tabcontent, tablinks;
+        
+        tabcontent = document.getElementsByClassName("tab-content");
+        for (i = 0; i < tabcontent.length; i++) {
+            tabcontent[i].classList.remove("active");
+        }
+        
+        tablinks = document.getElementsByClassName("tab-btn");
+        for (i = 0; i < tablinks.length; i++) {
+            tablinks[i].classList.remove("active");
+        }
+        
+        document.getElementById(tabId).classList.add("active");
+        evt.currentTarget.classList.add("active");
+    }
+
+    function calculatePoints(tip1, tip2, res1, res2) {
+        if (tip1 === null || tip2 === null || tip1 === "" || tip2 === "" || res1 === null || res2 === null || res1 === "" || res2 === "") return 0;
+        
+        let t1 = parseInt(tip1); let t2 = parseInt(tip2);
+        let r1 = parseInt(res1); let r2 = parseInt(res2);
+
+        if (t1 === r1 && t2 === r2) return 5;
+
+        let tipDiff = t1 - t2;
+        let resDiff = r1 - r2;
+        let tipWinner = tipDiff > 0 ? 1 : (tipDiff < 0 ? -1 : 0);
+        let resWinner = resDiff > 0 ? 1 : (resDiff < 0 ? -1 : 0);
+
+        if (tipWinner === resWinner) {
+            if (tipDiff === resDiff) return 3;
+            return 1;
+        }
+        return 0;
+    }
+
+    function renderLeaderboard() {
+        const tbody = document.querySelector('#leaderboard tbody');
+        tbody.innerHTML = '';
+
+        let leaderboard = state.players.map(player => {
+            let totalScore = 0;
+            state.matches.forEach(match => {
+                if (match.res1 !== null && match.res2 !== null && player.tips[match.id]) {
+                    totalScore += calculatePoints(
+                        player.tips[match.id].tip1, player.tips[match.id].tip2, 
+                        match.res1, match.res2
+                    );
+                }
+            });
+            return { name: player.name, score: totalScore };
+        });
+
+        leaderboard.sort((a, b) => b.score - a.score);
+
+        if (leaderboard.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="3">Még nincsenek játékosok.</td></tr>';
+            return;
+        }
+
+        leaderboard.forEach((p, index) => {
+            tbody.innerHTML += `
+                <tr>
+                    <td><b>${index + 1}.</b></td>
+                    <td>${p.name}</td>
+                    <td><b>${p.score}</b></td>
+                </tr>
+            `;
+        });
+    }
+
+    // Új funkció: Lejátszott mérkőzések és tippjeik listázása
+    function renderFinishedMatches() {
+        const container = document.getElementById('finished-matches-container');
+        container.innerHTML = '';
+
+        const finishedMatches = state.matches.filter(m => m.res1 !== null && m.res2 !== null);
+
+        if (finishedMatches.length === 0) {
+            container.innerHTML = '<p style="color: #666; font-style: italic;">Még nincs rögzítve végeredmény egy mérkőzéshez sem.</p>';
+            return;
+        }
+
+        // Készítünk egy másolatot, és megfordítjuk (hogy a legfrissebben beírt meccsek legyenek legfelül)
+        [...finishedMatches].reverse().forEach(match => {
+            let html = `
+                <div class="match-card">
+                    <h3>${match.team1} &nbsp; ${match.res1} - ${match.res2} &nbsp; ${match.team2}</h3>
+                    <p style="font-size: 13px; color: #888; margin-top: 0;">${match.date}</p>
+                    <table>
+                        <thead>
+                            <tr><th>Játékos</th><th>Tippje</th><th>Pont</th></tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            if (state.players.length === 0) {
+                html += `<tr><td colspan="3">Nincsenek játékosok</td></tr>`;
+            } else {
+                state.players.forEach(player => {
+                    let pTip = player.tips[match.id];
+                    let tipStr = (pTip && pTip.tip1 !== null && pTip.tip2 !== null) ? `${pTip.tip1} - ${pTip.tip2}` : '<span style="color: #bbb;">Nincs tipp</span>';
+                    let pts = (pTip) ? calculatePoints(pTip.tip1, pTip.tip2, match.res1, match.res2) : 0;
+                    
+                    html += `<tr><td>${player.name}</td><td>${tipStr}</td><td><b>${pts}</b></td></tr>`;
+                });
+            }
+
+            html += `</tbody></table></div>`;
+            container.innerHTML += html;
+        });
+    }
+
+    // === ADMIN FUNKCIÓK ===
+    function promptAdmin() {
+        const pw = prompt("Kérem az admin jelszót:");
+        if (pw && btoa(pw) === "amFrYWIyMDI1") {
+            document.getElementById('admin-panel').classList.remove('hidden');
+            renderAdminPanel();
+        } else if (pw) {
+            alert("Hibás jelszó!");
+        }
+    }
+
+    function logoutAdmin() {
+        document.getElementById('admin-panel').classList.add('hidden');
+    }
+
+    function addPlayer() {
+        const nameInput = document.getElementById('new-player-name');
+        if (nameInput.value.trim() !== '') {
+            state.players.push({
+                id: Date.now(),
+                name: nameInput.value.trim(),
+                tips: {}
+            });
+            nameInput.value = '';
+            saveData();
+            renderAdminPanel();
+        }
+    }
+
+    function addMatch() {
+        const date = document.getElementById('match-date').value;
+        const t1 = document.getElementById('team1').value;
+        const t2 = document.getElementById('team2').value;
+        if (date && t1 && t2) {
+            state.matches.push({
+                id: Date.now(), date: date, team1: t1, team2: t2, res1: null, res2: null
+            });
+            document.getElementById('match-date').value = '';
+            document.getElementById('team1').value = '';
+            document.getElementById('team2').value = '';
+            saveData();
+            renderAdminPanel();
+        }
+    }
+
+    function renderAdminPanel() {
+        const matchesDiv = document.getElementById('admin-matches-list');
+        matchesDiv.innerHTML = '';
+        state.matches.forEach(m => {
+            matchesDiv.innerHTML += `
+                <div style="margin: 10px 0; border-bottom: 1px solid #ccc; padding-bottom: 5px;">
+                    <b>${m.date}</b> | ${m.team1} - ${m.team2} 
+                    <br>Eredmény: 
+                    <input type="number" class="score-input" id="res1-${m.id}" value="${m.res1 !== null ? m.res1 : ''}"> - 
+                    <input type="number" class="score-input" id="res2-${m.id}" value="${m.res2 !== null ? m.res2 : ''}">
+                    <button class="btn" style="padding: 5px 10px;" onclick="saveResult(${m.id}, event)">Mentés</button>
+                </div>
+            `;
+        });
+
+        const playerSelect = document.getElementById('tip-player-select');
+        playerSelect.innerHTML = '<option value="">Válassz játékost...</option>';
+        state.players.forEach(p => {
+            playerSelect.innerHTML += `<option value="${p.id}">${p.name}</option>`;
+        });
+        
+        loadPlayerTips();
+    }
+
+    function saveResult(matchId, event) {
+        const r1 = document.getElementById(`res1-${matchId}`).value;
+        const r2 = document.getElementById(`res2-${matchId}`).value;
+        const match = state.matches.find(m => m.id === matchId);
+        if (match) {
+            match.res1 = r1 !== '' ? parseInt(r1) : null;
+            match.res2 = r2 !== '' ? parseInt(r2) : null;
+            saveData();
+            
+            const btn = event.target;
+            const originalText = btn.innerText;
+            btn.innerText = "✓ Mentve";
+            btn.style.backgroundColor = "#28a745";
+            setTimeout(() => {
+                btn.innerText = originalText;
+                btn.style.backgroundColor = "var(--primary)";
+            }, 1000);
+        }
+    }
+
+    function loadPlayerTips() {
+        const playerId = document.getElementById('tip-player-select').value;
+        const tipsDiv = document.getElementById('admin-tips-list');
+        tipsDiv.innerHTML = '';
+        
+        if (!playerId) return;
+
+        const player = state.players.find(p => p.id == playerId);
+        
+        state.matches.forEach(m => {
+            let pTip1 = player.tips[m.id] ? player.tips[m.id].tip1 : '';
+            let pTip2 = player.tips[m.id] ? player.tips[m.id].tip2 : '';
+
+            tipsDiv.innerHTML += `
+                <div style="margin: 10px 0; border-bottom: 1px dashed #ccc; padding-bottom: 5px;">
+                    <b>${m.team1} - ${m.team2}</b> (${m.date})<br>
+                    Tipp: 
+                    <input type="number" class="score-input" id="tip1-${m.id}-${player.id}" value="${pTip1}"> - 
+                    <input type="number" class="score-input" id="tip2-${m.id}-${player.id}" value="${pTip2}">
+                    <button class="btn" style="padding: 5px 10px;" onclick="saveTip(${m.id}, ${player.id}, event)">Tipp mentése</button>
+                </div>
+            `;
+        });
+    }
+
+    function saveTip(matchId, playerId, event) {
+        const t1 = document.getElementById(`tip1-${matchId}-${playerId}`).value;
+        const t2 = document.getElementById(`tip2-${matchId}-${playerId}`).value;
+        const player = state.players.find(p => p.id == playerId);
+        
+        if (player) {
+            if (t1 !== '' && t2 !== '') {
+                player.tips[matchId] = { tip1: parseInt(t1), tip2: parseInt(t2) };
+            } else {
+                delete player.tips[matchId]; 
+            }
+            saveData();
+            
+            const btn = event.target;
+            const originalText = btn.innerText;
+            btn.innerText = "✓ Rögzítve";
+            btn.style.backgroundColor = "#28a745";
+            setTimeout(() => {
+                btn.innerText = originalText;
+                btn.style.backgroundColor = "var(--primary)";
+            }, 1000);
+        }
+    }
+
+    window.onload = init;
+</script>
+
+</body>
+</html>
